@@ -9,6 +9,8 @@ st.set_page_config(page_title=APP_NAME, layout="wide", page_icon="🚀")
 # Inițializare variabile de sesiune
 if 'ready' not in st.session_state: st.session_state['ready'] = False
 if 'last_result' not in st.session_state: st.session_state['last_result'] = ""
+if 'source_lang' not in st.session_state: st.session_state['source_lang'] = "Detectare automată"
+if 'target_lang' not in st.session_state: st.session_state['target_lang'] = "Engleză"
 
 def trigger_translation(mode):
     """Funcție centralizată pentru a preveni crash-urile la re-execuție"""
@@ -16,7 +18,10 @@ def trigger_translation(mode):
         with st.spinner(f"⚡ Se generează varianta {mode}..."):
             try:
                 res = st.session_state['engine'].translate(
-                    st.session_state['input_text'], "Spaniolă", mode
+                    text=st.session_state['input_text'],
+                    source_lang=st.session_state.get('source_lang', "Detectare automată"),
+                    target_lang=st.session_state.get('target_lang', "Engleză"),
+                    style=mode
                 )
                 st.session_state['last_result'] = res
             except Exception as e:
@@ -40,7 +45,7 @@ else:
     col1, col2 = st.columns([1, 1.2]) # Col2 mai lată pentru vizibilitate
     
     with col1:
-        st.markdown("### 📝 Introdu textul")
+        st.selectbox("Limbă sursă", ["Detectare automată", "Română", "Engleză", "Spaniolă"], key="source_lang")
         st.text_area("Text de tradus:", height=150, key="input_text", placeholder="Scrie aici...")
         
         # Butonul Standard care pornește fluxul
@@ -48,7 +53,7 @@ else:
             trigger_translation("Standard")
         
     with col2:
-        st.markdown("### ✨ Rezultat")
+        st.selectbox("Limbă destinație", ["Română", "Engleză", "Spaniolă"], key="target_lang")
         if st.session_state['last_result']:
             # Folosim st.code pentru butonul de Copy inclus nativ
             st.code(st.session_state['last_result'], language="text")
